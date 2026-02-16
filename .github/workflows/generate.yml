@@ -1,0 +1,41 @@
+name: Generate Brainrot Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_url:
+        description: 'Paste YouTube URL here'
+        required: true
+      start_time:
+        description: 'Start Time (in seconds, e.g. 10)'
+        required: true
+        default: '0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install ffmpeg
+          pip install yt-dlp moviepy imageio-ffmpeg
+
+      - name: Run Brainrot Generator
+        run: |
+          python maker.py "${{ inputs.youtube_url }}" "${{ inputs.start_time }}"
+
+      - name: Upload Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: brainrot-result
+          path: result_video.mp4
